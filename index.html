@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1a1a14" />
+<title>FDR LunchFlow</title>
+<style>
+  :root {
+    --paper: #f1ead8;
+    --paper-deep: #e8dfc6;
+    --ink: #1a1a14;
+    --ink-soft: #4a4738;
+    --rule: #2b2a22;
+    --moss: #2f5d3a;
+    --moss-deep: #1f3f27;
+    --tomato: #c1452a;
+    --mustard: #d9a441;
+    --shadow: 4px 4px 0 var(--ink);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+    min-height: 100dvh;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background: repeating-linear-gradient(0deg, rgba(26,26,20,.025) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 0 18px 110px;
+    display: flex; flex-direction: column;
+  }
+
+  /* Top bar */
+  .topbar {
+    padding: max(env(safe-area-inset-top), 16px) 0 12px;
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 18px;
+  }
+  .brand {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-size: 26px; line-height: 1; letter-spacing: -.01em;
+  }
+  .brand em {
+    font-style: italic; color: var(--tomato);
+    font-family: "Snell Roundhand", "Apple Chancery", cursive;
+  }
+  .vol {
+    font-family: "Courier New", monospace;
+    font-size: 9px; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border: 2px solid var(--ink);
+    background: var(--paper-deep);
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .tab {
+    flex: 1;
+    border: 0; background: transparent;
+    padding: 14px 8px;
+    font-family: "Courier New", monospace;
+    font-size: 11px; letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink); cursor: pointer;
+    border-right: 2px solid var(--ink);
+  }
+  .tab:last-child { border-right: 0; }
+  .tab.active { background: var(--ink); color: var(--paper); }
+
+  h2 {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-size: 30px; line-height: 1; margin: 6px 0 4px;
+    font-weight: 400; letter-spacing: -.01em;
+  }
+  h2 em { font-style: italic; color: var(--tomato); }
+  .desc {
+    font-style: italic; font-size: 14px; line-height: 1.5;
+    color: var(--ink-soft); margin: 0 0 16px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+  }
+
+  .label {
+    font-family: "Courier New", monospace;
+    font-size: 10px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--ink-soft);
+    margin: 16px 0 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .label::before { content: ""; width: 18px; height: 1px; background: var(--ink); }
+  .label .hint {
+    margin-left: auto; font-style: italic; text-transform: none;
+    letter-spacing: 0; font-family: Georgia, serif; font-size: 11px;
+  }
+
+  .stations { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chip {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    padding: 14px 8px;
+    text-align: center;
+    font-family: Georgia, serif; font-size: 15px;
+    cursor: pointer; color: var(--ink);
+    position: relative;
+  }
+  .chip.active { background: var(--ink); color: var(--paper); }
+  .chip small {
+    display: block; margin-top: 3px;
+    font-family: "Courier New", monospace;
+    font-size: 9px; letter-spacing: .15em;
+    text-transform: uppercase; opacity: .7;
+  }
+
+  /* Menu list */
+  .menu { display: flex; flex-direction: column; gap: 8px; }
+  .meal {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px; text-align: left;
+    font-family: Georgia, serif; color: var(--ink);
+  }
+  .meal:hover { background: var(--paper-deep); }
+  .meal.active {
+    background: var(--ink); color: var(--paper);
+    box-shadow: 3px 3px 0 var(--mustard);
+    transform: translate(-1px,-1px);
+  }
+  .meal-name {
+    font-size: 16px; line-height: 1.2; margin-bottom: 3px;
+  }
+  .meal-tag {
+    font-style: italic; font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .meal.active .meal-tag { color: var(--mustard); }
+  .meal-price {
+    font-family: "Courier New", monospace;
+    font-size: 13px; white-space: nowrap;
+  }
+
+  .field {
+    border-bottom: 1px dotted var(--rule);
+    padding: 12px 2px;
+    font-size: 14px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .field span:first-child { font-style: italic; }
+  .field span:last-child {
+    font-family: "Courier New", monospace;
+    font-size: 12px; letter-spacing: .08em;
+    color: var(--moss-deep); text-transform: uppercase;
+  }
+  .pickup {
+    display: flex; gap: 8px; margin-top: 4px;
+  }
+  .pickup button {
+    flex: 1;
+    background: var(--paper); border: 1.5px solid var(--ink);
+    padding: 10px 6px; cursor: pointer;
+    font-family: "Courier New", monospace;
+    font-size: 11px; letter-spacing: .1em;
+    color: var(--ink);
+  }
+  .pickup button.active { background: var(--moss); color: var(--paper); }
+
+  .btn {
+    width: 100%;
+    background: var(--moss); color: var(--paper);
+    border: 2px solid var(--ink); padding: 16px;
+    font-family: "Courier New", monospace;
+    font-size: 12px; letter-spacing: .25em;
+    text-transform: uppercase;
+    cursor: pointer; margin-top: 22px;
+    box-shadow: var(--shadow);
+  }
+  .btn:disabled {
+    background: var(--paper-deep); color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+  .btn:active:not(:disabled) {
+    transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  /* Queue ticket */
+  .queue-card {
+    margin-top: 12px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .queue-head {
+    background: var(--ink); color: var(--paper);
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Courier New", monospace;
+    font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .queue-head .stub { color: var(--mustard); }
+  .queue-body { padding: 4px 14px 12px; }
+  .queue-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 0; border-bottom: 1px dashed var(--rule);
+  }
+  .queue-row:last-child { border-bottom: 0; }
+  .queue-row .k {
+    font-style: italic; font-size: 13px; color: var(--ink-soft);
+  }
+  .queue-row .v {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-size: 22px;
+  }
+  .queue-row.you .v {
+    font-size: 36px; color: var(--tomato); font-style: italic;
+  }
+  .queue-row.wait .v { color: var(--moss-deep); }
+
+  .confirm {
+    margin-top: 16px;
+    background: var(--paper-deep);
+    border: 2px solid var(--ink);
+    border-left: 6px solid var(--moss);
+    padding: 14px;
+    font-size: 13.5px; line-height: 1.5;
+    box-shadow: var(--shadow); position: relative;
+  }
+  .confirm::before {
+    content: "✓"; position: absolute; top: -12px; right: 12px;
+    background: var(--mustard); border: 2px solid var(--ink);
+    width: 24px; height: 24px;
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .confirm strong {
+    display: block;
+    font-family: "Didot", Georgia, serif;
+    font-size: 17px; font-style: italic; margin-bottom: 4px;
+  }
+  .confirm .num {
+    font-family: "Courier New", monospace;
+    color: var(--tomato);
+  }
+
+  .lagoom-note {
+    margin-top: 28px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 0;
+    font-size: 13px; line-height: 1.55;
+    color: var(--ink-soft);
+    position: relative;
+  }
+  .lagoom-note .footnote-mark {
+    position: absolute; top: -10px; left: 0;
+    background: var(--paper);
+    padding-right: 8px;
+    font-family: "Courier New", monospace;
+    font-size: 10px; letter-spacing: .25em;
+    color: var(--tomato); text-transform: uppercase;
+  }
+  .lagoom-note strong { color: var(--ink); font-style: italic; }
+
+  .hidden { display: none !important; }
+
+  .foot {
+    margin-top: 30px; padding: 16px 0 max(env(safe-area-inset-bottom), 8px);
+    text-align: center;
+    font-family: "Courier New", monospace;
+    font-size: 9px; letter-spacing: .3em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  section > * { animation: rise .35s ease both; }
+  section > *:nth-child(2) { animation-delay: .04s; }
+  section > *:nth-child(3) { animation-delay: .08s; }
+  section > *:nth-child(4) { animation-delay: .12s; }
+  section > *:nth-child(5) { animation-delay: .16s; }
+  section > *:nth-child(6) { animation-delay: .20s; }
+  section > *:nth-child(7) { animation-delay: .24s; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">FDR Lunch<em>Flow</em></div>
+    <div class="vol">FDR · MMXXVI</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-mode="order" type="button">I · Order</button>
+    <button class="tab" data-mode="queue" type="button">II · Queue</button>
+  </nav>
+
+  <!-- ORDER -->
+  <section id="orderScreen">
+    <h2>Order <em>before</em> the bell.</h2>
+    <p class="desc">Pick a station, choose a meal, set a pickup. Skip the line.</p>
+
+    <div class="label">Food Station</div>
+    <div class="stations">
+      <button class="chip active" type="button" data-station="Saki Poke">Saki Poke<small>Bowls · Wraps</small></button>
+      <button class="chip" type="button" data-station="BioKitchen">BioKitchen<small>Bowls · Wraps</small></button>
+    </div>
+
+    <div class="label">Menu <span class="hint" id="orderMenuHint">Saki Poke</span></div>
+    <div class="menu" id="orderMenu"></div>
+
+    <div class="label">Pickup time</div>
+    <div class="pickup" id="pickupRow">
+      <button type="button" class="active" data-time="12:30 PM">12:30 — Start</button>
+      <button type="button" data-time="12:45 PM">12:45 — Mid</button>
+      <button type="button" data-time="1:00 PM">1:00 — Late</button>
+    </div>
+
+    <div class="field"><span>Selected</span><span id="orderSummary">Saki Poke · —</span></div>
+
+    <button class="btn" id="placeOrder" type="button" disabled>Place the Order →</button>
+
+    <div class="confirm hidden" id="orderConfirm">
+      <strong>Order confirmed.</strong>
+      Pickup № <span class="num" id="orderNum">14</span>. Pick up <span id="orderMealOut">your meal</span> at <span id="orderStationOut">Saki Poke</span>, <span id="orderTimeOut">12:30 PM</span>.
+    </div>
+  </section>
+
+  <!-- QUEUE -->
+  <section id="queueScreen" class="hidden">
+    <h2>A <em>quieter</em> queue.</h2>
+    <p class="desc">Take a number. Wait nearby. Come back when you're up.</p>
+
+    <div class="label">Food Station</div>
+    <div class="stations">
+      <button class="chip active" type="button" data-station="Saki Poke">Saki Poke<small>Live now</small></button>
+      <button class="chip" type="button" data-station="BioKitchen">BioKitchen<small>Live now</small></button>
+    </div>
+
+    <div class="queue-card">
+      <div class="queue-head">
+        <span id="queueStationName">Saki Poke</span>
+        <span class="stub">№ TICKET</span>
+      </div>
+      <div class="queue-body">
+        <div class="queue-row"><span class="k">Now attending</span><span class="v">#18</span></div>
+        <div class="queue-row you"><span class="k">Your number</span><span class="v">#27</span></div>
+        <div class="queue-row"><span class="k">People before you</span><span class="v">8</span></div>
+        <div class="queue-row wait"><span class="k">Estimated wait</span><span class="v">7′</span></div>
+      </div>
+    </div>
+
+    <button class="btn" id="joinQueue" type="button">Join the Queue →</button>
+
+    <div class="confirm hidden" id="queueConfirm">
+      <strong>Get ready.</strong>
+      Wait somewhere comfortable. We'll hold your spot — return when your number is close.
+    </div>
+  </section>
+
+  <div class="foot">— end of dispatch —</div>
+</div>
+
+<script>
+(function () {
+  var menus = {
+    "Saki Poke": [
+      { name: "Salmon Poke Bowl",    tag: "rice, edamame, mango",   price: "$8" },
+      { name: "Tuna Spicy Bowl",     tag: "sriracha mayo, scallion", price: "$8" },
+      { name: "Veggie Tofu Bowl",    tag: "tofu, avocado, seaweed",  price: "$7" },
+      { name: "Salmon Wrap",         tag: "nori, cucumber, rice",    price: "$7" },
+      { name: "Chicken Teriyaki Wrap", tag: "lettuce, sesame",       price: "$7" }
+    ],
+    "BioKitchen": [
+      { name: "Quinoa Power Bowl",   tag: "kale, chickpea, tahini",  price: "$8" },
+      { name: "Mediterranean Bowl",  tag: "hummus, olives, feta",    price: "$8" },
+      { name: "Chicken Caesar Wrap", tag: "romaine, parmesan",       price: "$7" },
+      { name: "Falafel Wrap",        tag: "tzatziki, tomato",        price: "$7" },
+      { name: "Garden Veggie Wrap",  tag: "avocado, sprouts, hummus", price: "$6" }
+    ]
+  };
+
+  var state = {
+    mode: "order",
+    station: "Saki Poke",
+    meal: null,
+    pickup: "12:30 PM"
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var orderScreen = $("orderScreen");
+  var queueScreen = $("queueScreen");
+  var orderMenu = $("orderMenu");
+  var orderConfirm = $("orderConfirm");
+  var queueConfirm = $("queueConfirm");
+
+  function renderMenu() {
+    orderMenu.replaceChildren();
+    var items = menus[state.station];
+    items.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "meal" + (state.meal === m.name ? " active" : "");
+
+      var info = document.createElement("div");
+      var nm = document.createElement("div");
+      nm.className = "meal-name"; nm.textContent = m.name;
+      var tg = document.createElement("div");
+      tg.className = "meal-tag"; tg.textContent = m.tag;
+      info.appendChild(nm); info.appendChild(tg);
+
+      var price = document.createElement("div");
+      price.className = "meal-price"; price.textContent = m.price;
+
+      b.appendChild(info); b.appendChild(price);
+      b.addEventListener("click", function () {
+        state.meal = m.name;
+        renderMenu(); updateSummary();
+        orderConfirm.classList.add("hidden");
+      });
+      orderMenu.appendChild(b);
+    });
+    $("orderMenuHint").textContent = state.station;
+  }
+
+  function updateSummary() {
+    var s = $("orderSummary");
+    s.textContent = state.station + " · " + (state.meal || "—");
+    $("placeOrder").disabled = !state.meal;
+  }
+
+  function setActiveChips(scope) {
+    scope.querySelectorAll(".chip").forEach(function (chip) {
+      chip.classList.toggle("active", chip.dataset.station === state.station);
+    });
+  }
+
+  function showMode() {
+    orderScreen.classList.toggle("hidden", state.mode !== "order");
+    queueScreen.classList.toggle("hidden", state.mode !== "queue");
+    orderConfirm.classList.add("hidden");
+    queueConfirm.classList.add("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+      tab.classList.add("active");
+      state.mode = tab.dataset.mode;
+      showMode();
+    });
+  });
+
+  // Order station chips
+  orderScreen.querySelectorAll(".chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      state.station = chip.dataset.station;
+      state.meal = null;
+      setActiveChips(orderScreen);
+      renderMenu(); updateSummary();
+      orderConfirm.classList.add("hidden");
+    });
+  });
+
+  // Queue station chips
+  queueScreen.querySelectorAll(".chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      state.station = chip.dataset.station;
+      setActiveChips(queueScreen);
+      $("queueStationName").textContent = state.station;
+      queueConfirm.classList.add("hidden");
+    });
+  });
+
+  // Pickup
+  $("pickupRow").querySelectorAll("button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $("pickupRow").querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      state.pickup = b.dataset.time;
+      orderConfirm.classList.add("hidden");
+    });
+  });
+
+  $("placeOrder").addEventListener("click", function () {
+    if (!state.meal) return;
+    $("orderNum").textContent = String(10 + Math.floor(Math.random() * 30));
+    $("orderMealOut").textContent = state.meal;
+    $("orderStationOut").textContent = state.station;
+    $("orderTimeOut").textContent = state.pickup;
+    orderConfirm.classList.remove("hidden");
+    orderConfirm.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  $("joinQueue").addEventListener("click", function () {
+    queueConfirm.classList.remove("hidden");
+    queueConfirm.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  renderMenu();
+  updateSummary();
+})();
+</script>
+</body>
+</html>
