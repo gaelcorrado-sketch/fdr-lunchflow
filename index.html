@@ -543,7 +543,7 @@
     if (mods.length || notes) {
       var txt = "";
       if (mods.length) txt += "Mods: " + mods.join(", ");
-      if (notes) txt += (txt ? " · " : "") + "Note: "" + notes + """;
+      if (notes) txt += (txt ? " · " : "") + 'Note: "' + notes + '"';
       modsOut.textContent = txt;
     } else {
       modsOut.textContent = "No modifications.";
@@ -657,7 +657,7 @@
       var notesDiv = document.createElement("div");
       if (order.notes) {
         notesDiv.className="order-notes";
-        notesDiv.textContent="Note: "" + order.notes + """;
+        notesDiv.textContent='Note: "' + order.notes + '"';
       }
 
       /* footer */
