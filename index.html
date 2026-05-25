@@ -203,6 +203,44 @@
   }
   .status-tracker.ready-state { border-color: var(--moss); animation: pulse-green 1.5s ease infinite; }
 
+  /* ── QUEUE TICKET TRACKER ── */
+  .queue-tracker {
+    margin-top: 18px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .qt-head {
+    background: var(--ink); color: var(--paper);
+    padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Courier New",monospace; font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .qt-head .qt-num { color: var(--mustard); font-size: 14px; }
+  .qt-body { padding: 12px 14px; }
+  .qt-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 9px 0; border-bottom: 1px dashed var(--rule);
+  }
+  .qt-row:last-child { border-bottom: 0; }
+  .qt-row .qk { font-style: italic; font-size: 13px; color: var(--ink-soft); }
+  .qt-row .qv { font-family: "Didot","Bodoni 72",Georgia,serif; font-size: 22px; }
+  .qt-row.qt-yours .qv { font-size: 32px; color: var(--tomato); font-style: italic; }
+  .qt-row.qt-wait .qv { color: var(--moss-deep); font-size: 18px; }
+  .qt-turn {
+    background: var(--moss); color: var(--paper);
+    padding: 16px 14px; text-align: center;
+    display: none;
+  }
+  .qt-turn.show { display: block; }
+  .qt-turn strong {
+    display: block; font-family: "Didot",Georgia,serif;
+    font-size: 22px; font-style: italic; margin-bottom: 4px;
+  }
+  .qt-turn p { margin: 0; font-size: 13px; opacity: .9; }
+  .queue-tracker.your-turn { border-color: var(--moss); animation: pulse-green 1.5s ease infinite; }
+
   /* notif bar */
   .notif-bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -411,8 +449,26 @@
     <button class="btn" id="joinQueue" type="button">Join the Queue →</button>
 
     <div class="confirm hidden" id="queueConfirm">
-      <strong>Get ready.</strong>
-      Wait somewhere comfortable. We'll hold your spot — return when your number is close.
+      <strong>You're in the queue.</strong>
+      Wait somewhere comfortable — we'll track your spot below.
+    </div>
+
+    <!-- Live queue tracker -->
+    <div class="queue-tracker hidden" id="queueTracker">
+      <div class="qt-head">
+        <span>My Queue Position</span>
+        <span class="qt-num" id="qtYourNum">#—</span>
+      </div>
+      <div class="qt-body">
+        <div class="qt-row"><span class="qk">Now attending</span><span class="qv" id="qtNow">#18</span></div>
+        <div class="qt-row qt-yours"><span class="qk">Your number</span><span class="qv" id="qtMine">#—</span></div>
+        <div class="qt-row qt-wait"><span class="qk">People ahead</span><span class="qv" id="qtAhead">—</span></div>
+        <div class="qt-row qt-wait"><span class="qk">Est. wait</span><span class="qv" id="qtEst">—</span></div>
+      </div>
+      <div class="qt-turn" id="qtTurn">
+        <strong>It's your turn! 🎉</strong>
+        <p>Head to <span id="qtStation">the station</span> now to pick up your food.</p>
+      </div>
     </div>
   </section>
 
@@ -504,7 +560,10 @@
   var orders = [];
   var orderCounter = 10;
   var myOrder = null;
+  var myQueueEntry = null;
   var pollInterval = null;
+  var queuePollInterval = null;
+  var queueNotifFired = false;
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -742,11 +801,71 @@
   }
 
   /* join queue */
+  /* ── queue tracker updater ── */
+  function updateQueueTracker() {
+    if (!myQueueEntry) return;
+    var q = queues[myQueueEntry.station];
+    var ahead = Math.max(0, myQueueEntry.num - q.now - 1);
+    $("qtNow").textContent  = "#" + q.now;
+    $("qtMine").textContent = "#" + myQueueEntry.num;
+    $("qtAhead").textContent = ahead;
+    $("qtEst").textContent  = ahead === 0 ? "Now!" : ahead + "′";
+
+    /* also refresh the main queue display if still on that station */
+    if (state.station === myQueueEntry.station) updateQueueDisplay();
+
+    var tracker = $("queueTracker");
+    var turn    = $("qtTurn");
+
+    if (q.now >= myQueueEntry.num) {
+      turn.classList.add("show");
+      tracker.classList.add("your-turn");
+      if (!queueNotifFired) {
+        queueNotifFired = true;
+        /* in-app banner */
+        var bar = $("notifBar");
+        $("notifText").textContent = "Head to " + myQueueEntry.station + " — it's your turn!";
+        bar.classList.add("show");
+        if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+        if (window.Notification && Notification.permission === "granted") {
+          new Notification("FDR LunchFlow — Your turn!", {
+            body: "Number #" + myQueueEntry.num + " — head to " + myQueueEntry.station + " now!",
+            icon: ""
+          });
+        }
+        if (queuePollInterval) { clearInterval(queuePollInterval); queuePollInterval = null; }
+      }
+    } else {
+      turn.classList.remove("show");
+      tracker.classList.remove("your-turn");
+    }
+  }
+
   $("joinQueue").addEventListener("click", function(){
     queues[state.station].next++;
+    myQueueEntry = { station: state.station, num: queues[state.station].next };
+    queueNotifFired = false;
     updateQueueDisplay();
+
     $("queueConfirm").classList.remove("hidden");
-    $("queueConfirm").scrollIntoView({behavior:"smooth",block:"center"});
+
+    /* show tracker */
+    var tracker = $("queueTracker");
+    tracker.classList.remove("hidden");
+    $("qtYourNum").textContent = "#" + myQueueEntry.num;
+    $("qtStation").textContent = state.station;
+    updateQueueTracker();
+
+    /* request notif permission */
+    if (window.Notification && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+
+    /* start polling */
+    if (queuePollInterval) clearInterval(queuePollInterval);
+    queuePollInterval = setInterval(updateQueueTracker, 1500);
+
+    tracker.scrollIntoView({behavior:"smooth", block:"center"});
   });
 
   updateQueueDisplay();
@@ -773,7 +892,6 @@
 
   $("callNext").addEventListener("click", function(){
     queues[state.vStation].now++;
-    /* mark next pending/preparing order as ready automatically */
     for (var i=0; i<orders.length; i++) {
       if (orders[i].station===state.vStation && orders[i].status!=="ready") {
         orders[i].status="ready"; break;
@@ -781,6 +899,7 @@
     }
     renderVendor();
     updateQueueDisplay();
+    updateQueueTracker(); /* immediately refresh student queue tracker */
   });
 
   function renderVendor() {
