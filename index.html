@@ -150,8 +150,77 @@
 
   .hidden { display: none !important; }
 
+  /* ── ORDER STATUS TRACKER ── */
+  .status-tracker {
+    margin-top: 18px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .tracker-head {
+    background: var(--ink); color: var(--paper);
+    padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Courier New",monospace; font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .tracker-head .t-num { color: var(--mustard); font-size: 13px; }
+  .tracker-steps {
+    display: flex;
+  }
+  .t-step {
+    flex: 1; padding: 12px 8px; text-align: center;
+    border-right: 1px dashed var(--rule); position: relative;
+  }
+  .t-step:last-child { border-right: 0; }
+  .t-step .t-dot {
+    width: 20px; height: 20px; border: 2px solid var(--rule);
+    border-radius: 50%; margin: 0 auto 6px;
+    background: var(--paper);
+    display: grid; place-items: center;
+    font-size: 10px;
+  }
+  .t-step .t-label { font-family: "Courier New",monospace; font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-soft); }
+  .t-step.done .t-dot { background: var(--moss); border-color: var(--moss); color: var(--paper); }
+  .t-step.done .t-label { color: var(--moss-deep); }
+  .t-step.active .t-dot { border-color: var(--mustard); background: var(--mustard); }
+  .t-step.active .t-label { color: var(--ink); font-weight: 700; }
+  .tracker-ready {
+    background: var(--moss); color: var(--paper);
+    padding: 16px; text-align: center;
+    display: none;
+  }
+  .tracker-ready.show { display: block; }
+  .tracker-ready strong {
+    display: block; font-family: "Didot",Georgia,serif;
+    font-size: 22px; font-style: italic; margin-bottom: 4px;
+  }
+  .tracker-ready p { margin: 0; font-size: 13px; opacity: .9; }
+
+  @keyframes pulse-green {
+    0%,100% { box-shadow: 4px 4px 0 var(--ink); }
+    50% { box-shadow: 4px 4px 0 var(--ink), 0 0 0 6px rgba(47,93,58,.25); }
+  }
+  .status-tracker.ready-state { border-color: var(--moss); animation: pulse-green 1.5s ease infinite; }
+
+  /* notif bar */
+  .notif-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    background: var(--moss); color: var(--paper);
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    font-family: "Courier New",monospace; font-size: 12px; letter-spacing: .1em;
+    box-shadow: 0 4px 12px rgba(0,0,0,.3);
+    transform: translateY(-100%);
+    transition: transform .3s ease;
+  }
+  .notif-bar.show { transform: translateY(0); }
+  .notif-bar .n-icon { font-size: 20px; }
+  .notif-bar .n-text strong { display: block; font-size: 13px; }
+  .notif-bar .n-close { margin-left: auto; background: transparent; border: 1px solid rgba(255,255,255,.4); color: var(--paper); padding: 4px 10px; cursor: pointer; font-family: "Courier New",monospace; font-size: 10px; letter-spacing: .1em; }
+
   .foot { margin-top: 30px; padding: 16px 0 max(env(safe-area-inset-bottom),8px); text-align: center; font-family: "Courier New",monospace; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-soft); }
-  .vendor-link { display: inline-block; margin-top: 6px; color: var(--tomato); text-decoration: underline; cursor: pointer; }
+  .vendor-link { display: inline-block; margin-top: 8px; background: var(--ink); color: var(--paper); padding: 10px 20px; font-family: "Courier New",monospace; font-size: 10px; letter-spacing: .2em; cursor: pointer; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--mustard); }
 
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   section > * { animation: rise .35s ease both; }
@@ -224,6 +293,16 @@
 </head>
 <body>
 <!-- ── STUDENT VIEW ── -->
+<!-- notif bar -->
+<div class="notif-bar" id="notifBar">
+  <span class="n-icon">🍱</span>
+  <div class="n-text">
+    <strong>Your order is ready!</strong>
+    <span id="notifText">Go pick it up now.</span>
+  </div>
+  <button class="n-close" id="notifClose" type="button">✕</button>
+</div>
+
 <div class="app" id="studentApp">
   <header class="topbar">
     <div class="brand">FDR Lunch<em>Flow</em></div>
@@ -276,6 +355,32 @@
       <strong>Order confirmed.</strong>
       Pickup № <span class="num" id="orderNum">14</span>. <span id="orderMealOut">your meal</span> at <span id="orderStationOut">Saki Poke</span>, <span id="orderTimeOut">12:30 PM</span>.
       <div class="mods" id="orderModsOut"></div>
+    </div>
+
+    <!-- Live order status tracker -->
+    <div class="status-tracker hidden" id="statusTracker">
+      <div class="tracker-head">
+        <span>Order Status</span>
+        <span class="t-num" id="trackerNum">#—</span>
+      </div>
+      <div class="tracker-steps">
+        <div class="t-step active" id="step-received">
+          <div class="t-dot">✓</div>
+          <div class="t-label">Received</div>
+        </div>
+        <div class="t-step" id="step-preparing">
+          <div class="t-dot"></div>
+          <div class="t-label">Preparing</div>
+        </div>
+        <div class="t-step" id="step-ready">
+          <div class="t-dot"></div>
+          <div class="t-label">Ready!</div>
+        </div>
+      </div>
+      <div class="tracker-ready" id="trackerReady">
+        <strong>Your order is ready! 🎉</strong>
+        <p>Go pick up <span id="trackerMeal">your meal</span> at <span id="trackerStation">the station</span>.</p>
+      </div>
     </div>
   </section>
 
@@ -398,6 +503,8 @@
   /* Orders list (shared between views) */
   var orders = [];
   var orderCounter = 10;
+  var myOrder = null;
+  var pollInterval = null;
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -516,6 +623,59 @@
   });
 
   /* place order */
+  /* ── tracker updater ── */
+  function updateTracker() {
+    if (!myOrder) return;
+    var s = myOrder.status;
+    var stepR = $("step-received");
+    var stepP = $("step-preparing");
+    var stepRd = $("step-ready");
+    var ready = $("trackerReady");
+    var tracker = $("statusTracker");
+
+    stepR.className = "t-step done";
+    stepR.querySelector(".t-dot").textContent = "✓";
+
+    if (s === "new") {
+      stepP.className = "t-step"; stepP.querySelector(".t-dot").textContent = "";
+      stepRd.className = "t-step"; stepRd.querySelector(".t-dot").textContent = "";
+      ready.classList.remove("show"); tracker.classList.remove("ready-state");
+    } else if (s === "preparing") {
+      stepP.className = "t-step active"; stepP.querySelector(".t-dot").textContent = "…";
+      stepRd.className = "t-step"; stepRd.querySelector(".t-dot").textContent = "";
+      ready.classList.remove("show"); tracker.classList.remove("ready-state");
+    } else if (s === "ready") {
+      stepP.className = "t-step done"; stepP.querySelector(".t-dot").textContent = "✓";
+      stepRd.className = "t-step done"; stepRd.querySelector(".t-dot").textContent = "✓";
+      ready.classList.add("show"); tracker.classList.add("ready-state");
+      fireReadyNotif();
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+    }
+  }
+
+  var notifFired = false;
+  function fireReadyNotif() {
+    if (notifFired) return;
+    notifFired = true;
+    /* in-app banner */
+    var bar = $("notifBar");
+    $("notifText").textContent = "Go pick up your order at " + myOrder.station + ".";
+    bar.classList.add("show");
+    /* vibrate on mobile */
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    /* browser notification */
+    if (window.Notification && Notification.permission === "granted") {
+      new Notification("FDR LunchFlow — Order Ready!", {
+        body: "Your " + myOrder.meal + " is ready at " + myOrder.station + ". Go pick it up!",
+        icon: ""
+      });
+    }
+  }
+
+  $("notifClose").addEventListener("click", function(){
+    $("notifBar").classList.remove("show");
+  });
+
   $("placeOrder").addEventListener("click", function(){
     if (!state.meal) return;
     orderCounter++;
@@ -531,8 +691,9 @@
       status: "new"
     };
     orders.push(order);
+    myOrder = order;
+    notifFired = false;
 
-    /* update queue next counter for this station */
     queues[state.station].next++;
 
     $("orderNum").textContent = "#" + orderCounter;
@@ -549,7 +710,25 @@
       modsOut.textContent = "No modifications.";
     }
     $("orderConfirm").classList.remove("hidden");
-    $("orderConfirm").scrollIntoView({behavior:"smooth",block:"center"});
+
+    /* show tracker */
+    var tracker = $("statusTracker");
+    tracker.classList.remove("hidden");
+    $("trackerNum").textContent = "#" + orderCounter;
+    $("trackerMeal").textContent = state.meal;
+    $("trackerStation").textContent = state.station;
+    updateTracker();
+
+    /* request notif permission */
+    if (window.Notification && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+
+    /* start polling every 1.5s */
+    if (pollInterval) clearInterval(pollInterval);
+    pollInterval = setInterval(updateTracker, 1500);
+
+    tracker.scrollIntoView({behavior:"smooth", block:"center"});
   });
 
   /* queue display */
