@@ -17,6 +17,12 @@
     --tomato: #c1452a;
     --mustard: #d9a441;
     --shadow: 4px 4px 0 var(--ink);
+    --vendor-bg: #0f1f14;
+    --vendor-card: #162210;
+    --vendor-border: #2a4030;
+    --vendor-green: #22c55e;
+    --vendor-yellow: #eab308;
+    --vendor-red: #ef4444;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -34,263 +40,120 @@
     mix-blend-mode: multiply;
   }
 
+  /* ── STUDENT APP ── */
   .app {
-    max-width: 480px;
-    margin: 0 auto;
-    min-height: 100dvh;
-    padding: 0 18px 110px;
+    max-width: 480px; margin: 0 auto;
+    min-height: 100dvh; padding: 0 18px 110px;
     display: flex; flex-direction: column;
   }
-
-  /* Top bar */
   .topbar {
     padding: max(env(safe-area-inset-top), 16px) 0 12px;
     display: flex; align-items: baseline; justify-content: space-between;
-    border-bottom: 2px solid var(--ink);
-    margin-bottom: 18px;
+    border-bottom: 2px solid var(--ink); margin-bottom: 18px;
   }
-  .brand {
-    font-family: "Didot", "Bodoni 72", Georgia, serif;
-    font-size: 26px; line-height: 1; letter-spacing: -.01em;
-  }
-  .brand em {
-    font-style: italic; color: var(--tomato);
-    font-family: "Snell Roundhand", "Apple Chancery", cursive;
-  }
-  .vol {
-    font-family: "Courier New", monospace;
-    font-size: 9px; letter-spacing: .25em; text-transform: uppercase;
-    color: var(--ink-soft);
-  }
+  .brand { font-family: "Didot","Bodoni 72",Georgia,serif; font-size: 26px; line-height: 1; letter-spacing: -.01em; }
+  .brand em { font-style: italic; color: var(--tomato); font-family: "Snell Roundhand","Apple Chancery",cursive; }
+  .vol { font-family: "Courier New",monospace; font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--ink-soft); }
 
-  /* Tabs */
-  .tabs {
-    display: flex;
-    border: 2px solid var(--ink);
-    background: var(--paper-deep);
-    box-shadow: var(--shadow);
-    margin-bottom: 18px;
-  }
-  .tab {
-    flex: 1;
-    border: 0; background: transparent;
-    padding: 14px 8px;
-    font-family: "Courier New", monospace;
-    font-size: 11px; letter-spacing: .18em;
-    text-transform: uppercase;
-    color: var(--ink); cursor: pointer;
-    border-right: 2px solid var(--ink);
-  }
+  .tabs { display: flex; border: 2px solid var(--ink); background: var(--paper-deep); box-shadow: var(--shadow); margin-bottom: 18px; }
+  .tab { flex: 1; border: 0; background: transparent; padding: 14px 8px; font-family: "Courier New",monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink); cursor: pointer; border-right: 2px solid var(--ink); }
   .tab:last-child { border-right: 0; }
   .tab.active { background: var(--ink); color: var(--paper); }
 
-  h2 {
-    font-family: "Didot", "Bodoni 72", Georgia, serif;
-    font-size: 30px; line-height: 1; margin: 6px 0 4px;
-    font-weight: 400; letter-spacing: -.01em;
-  }
+  h2 { font-family: "Didot","Bodoni 72",Georgia,serif; font-size: 30px; line-height: 1; margin: 6px 0 4px; font-weight: 400; letter-spacing: -.01em; }
   h2 em { font-style: italic; color: var(--tomato); }
-  .desc {
-    font-style: italic; font-size: 14px; line-height: 1.5;
-    color: var(--ink-soft); margin: 0 0 16px;
-    padding-bottom: 12px; border-bottom: 1px solid var(--rule);
-  }
+  .desc { font-style: italic; font-size: 14px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
 
-  .label {
-    font-family: "Courier New", monospace;
-    font-size: 10px; letter-spacing: .22em;
-    text-transform: uppercase; color: var(--ink-soft);
-    margin: 16px 0 8px;
-    display: flex; align-items: center; gap: 8px;
-  }
+  .label { font-family: "Courier New",monospace; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
   .label::before { content: ""; width: 18px; height: 1px; background: var(--ink); }
-  .label .hint {
-    margin-left: auto; font-style: italic; text-transform: none;
-    letter-spacing: 0; font-family: Georgia, serif; font-size: 11px;
-  }
+  .label .hint { margin-left: auto; font-style: italic; text-transform: none; letter-spacing: 0; font-family: Georgia,serif; font-size: 11px; }
 
   .stations { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .chip {
-    background: var(--paper);
-    border: 1.5px solid var(--ink);
-    padding: 14px 8px;
-    text-align: center;
-    font-family: Georgia, serif; font-size: 15px;
-    cursor: pointer; color: var(--ink);
-    position: relative;
-  }
+  .chip { background: var(--paper); border: 1.5px solid var(--ink); padding: 14px 8px; text-align: center; font-family: Georgia,serif; font-size: 15px; cursor: pointer; color: var(--ink); }
   .chip.active { background: var(--ink); color: var(--paper); }
-  .chip small {
-    display: block; margin-top: 3px;
-    font-family: "Courier New", monospace;
-    font-size: 9px; letter-spacing: .15em;
-    text-transform: uppercase; opacity: .7;
-  }
+  .chip small { display: block; margin-top: 3px; font-family: "Courier New",monospace; font-size: 9px; letter-spacing: .15em; text-transform: uppercase; opacity: .7; }
 
-  /* Menu list */
   .menu { display: flex; flex-direction: column; gap: 8px; }
-  .meal {
-    background: var(--paper);
-    border: 1.5px solid var(--ink);
-    padding: 12px 14px;
-    cursor: pointer;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 12px; text-align: left;
-    font-family: Georgia, serif; color: var(--ink);
-  }
+  .meal { background: var(--paper); border: 1.5px solid var(--ink); padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; text-align: left; font-family: Georgia,serif; color: var(--ink); }
   .meal:hover { background: var(--paper-deep); }
-  .meal.active {
-    background: var(--ink); color: var(--paper);
-    box-shadow: 3px 3px 0 var(--mustard);
-    transform: translate(-1px,-1px);
-  }
-  .meal-name {
-    font-size: 16px; line-height: 1.2; margin-bottom: 3px;
-  }
-  .meal-tag {
-    font-style: italic; font-size: 12px;
-    color: var(--ink-soft);
-  }
+  .meal.active { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--mustard); transform: translate(-1px,-1px); }
+  .meal-name { font-size: 16px; line-height: 1.2; margin-bottom: 3px; }
+  .meal-tag { font-style: italic; font-size: 12px; color: var(--ink-soft); }
   .meal.active .meal-tag { color: var(--mustard); }
-  .meal-price {
-    font-family: "Courier New", monospace;
-    font-size: 13px; white-space: nowrap;
-  }
+  .meal-price { font-family: "Courier New",monospace; font-size: 13px; white-space: nowrap; }
 
-  .field {
-    border-bottom: 1px dotted var(--rule);
-    padding: 12px 2px;
-    font-size: 14px;
-    display: flex; justify-content: space-between; align-items: baseline;
+  /* ── CUSTOMIZATION ── */
+  .custom-panel {
+    margin-top: 10px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-deep);
   }
-  .field span:first-child { font-style: italic; }
-  .field span:last-child {
-    font-family: "Courier New", monospace;
-    font-size: 12px; letter-spacing: .08em;
-    color: var(--moss-deep); text-transform: uppercase;
+  .custom-panel-head {
+    background: var(--ink); color: var(--paper);
+    padding: 9px 14px;
+    font-family: "Courier New",monospace;
+    font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+    display: flex; justify-content: space-between;
   }
-  .pickup {
-    display: flex; gap: 8px; margin-top: 4px;
-  }
-  .pickup button {
-    flex: 1;
+  .custom-panel-head span:last-child { color: var(--mustard); font-style: italic; text-transform: none; letter-spacing: 0; font-family: Georgia,serif; font-size: 11px; }
+  .custom-body { padding: 10px 14px 14px; }
+  .toggle-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .toggle {
+    display: flex; align-items: center; gap: 7px;
     background: var(--paper); border: 1.5px solid var(--ink);
-    padding: 10px 6px; cursor: pointer;
-    font-family: "Courier New", monospace;
-    font-size: 11px; letter-spacing: .1em;
-    color: var(--ink);
+    padding: 8px 12px; cursor: pointer; user-select: none;
+    font-family: Georgia,serif; font-size: 13px; color: var(--ink);
   }
+  .toggle input[type=checkbox] { display: none; }
+  .toggle-box {
+    width: 16px; height: 16px; border: 1.5px solid var(--ink);
+    display: grid; place-items: center; flex-shrink: 0;
+    background: var(--paper); transition: background .1s;
+  }
+  .toggle.checked .toggle-box { background: var(--ink); }
+  .toggle.checked .toggle-box::after { content: "✓"; color: var(--paper); font-size: 11px; line-height: 1; }
+  .toggle.checked { background: var(--ink); color: var(--paper); }
+  .notes-field {
+    width: 100%; border: 1.5px solid var(--ink); background: var(--paper);
+    padding: 9px 12px; font-family: Georgia,serif; font-size: 13px;
+    color: var(--ink); resize: none; outline: none; display: block;
+  }
+  .notes-field::placeholder { color: var(--ink-soft); font-style: italic; }
+
+  .field { border-bottom: 1px dotted var(--rule); padding: 12px 2px; font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+  .field span:first-child { font-style: italic; }
+  .field span:last-child { font-family: "Courier New",monospace; font-size: 12px; letter-spacing: .08em; color: var(--moss-deep); text-transform: uppercase; }
+  .pickup { display: flex; gap: 8px; margin-top: 4px; }
+  .pickup button { flex: 1; background: var(--paper); border: 1.5px solid var(--ink); padding: 10px 6px; cursor: pointer; font-family: "Courier New",monospace; font-size: 11px; letter-spacing: .1em; color: var(--ink); }
   .pickup button.active { background: var(--moss); color: var(--paper); }
 
-  .btn {
-    width: 100%;
-    background: var(--moss); color: var(--paper);
-    border: 2px solid var(--ink); padding: 16px;
-    font-family: "Courier New", monospace;
-    font-size: 12px; letter-spacing: .25em;
-    text-transform: uppercase;
-    cursor: pointer; margin-top: 22px;
-    box-shadow: var(--shadow);
-  }
-  .btn:disabled {
-    background: var(--paper-deep); color: var(--ink-soft);
-    cursor: not-allowed;
-  }
-  .btn:active:not(:disabled) {
-    transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink);
-  }
+  .btn { width: 100%; background: var(--moss); color: var(--paper); border: 2px solid var(--ink); padding: 16px; font-family: "Courier New",monospace; font-size: 12px; letter-spacing: .25em; text-transform: uppercase; cursor: pointer; margin-top: 22px; box-shadow: var(--shadow); }
+  .btn:disabled { background: var(--paper-deep); color: var(--ink-soft); cursor: not-allowed; box-shadow: none; }
+  .btn:active:not(:disabled) { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink); }
 
-  /* Queue ticket */
-  .queue-card {
-    margin-top: 12px;
-    border: 2px solid var(--ink);
-    background: var(--paper);
-    box-shadow: var(--shadow);
-  }
-  .queue-head {
-    background: var(--ink); color: var(--paper);
-    padding: 12px 14px;
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: "Courier New", monospace;
-    font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
-  }
+  .queue-card { margin-top: 12px; border: 2px solid var(--ink); background: var(--paper); box-shadow: var(--shadow); }
+  .queue-head { background: var(--ink); color: var(--paper); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-family: "Courier New",monospace; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; }
   .queue-head .stub { color: var(--mustard); }
   .queue-body { padding: 4px 14px 12px; }
-  .queue-row {
-    display: flex; justify-content: space-between; align-items: baseline;
-    padding: 10px 0; border-bottom: 1px dashed var(--rule);
-  }
+  .queue-row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px dashed var(--rule); }
   .queue-row:last-child { border-bottom: 0; }
-  .queue-row .k {
-    font-style: italic; font-size: 13px; color: var(--ink-soft);
-  }
-  .queue-row .v {
-    font-family: "Didot", "Bodoni 72", Georgia, serif;
-    font-size: 22px;
-  }
-  .queue-row.you .v {
-    font-size: 36px; color: var(--tomato); font-style: italic;
-  }
+  .queue-row .k { font-style: italic; font-size: 13px; color: var(--ink-soft); }
+  .queue-row .v { font-family: "Didot","Bodoni 72",Georgia,serif; font-size: 22px; }
+  .queue-row.you .v { font-size: 36px; color: var(--tomato); font-style: italic; }
   .queue-row.wait .v { color: var(--moss-deep); }
 
-  .confirm {
-    margin-top: 16px;
-    background: var(--paper-deep);
-    border: 2px solid var(--ink);
-    border-left: 6px solid var(--moss);
-    padding: 14px;
-    font-size: 13.5px; line-height: 1.5;
-    box-shadow: var(--shadow); position: relative;
-  }
-  .confirm::before {
-    content: "✓"; position: absolute; top: -12px; right: 12px;
-    background: var(--mustard); border: 2px solid var(--ink);
-    width: 24px; height: 24px;
-    display: grid; place-items: center; font-weight: 700;
-  }
-  .confirm strong {
-    display: block;
-    font-family: "Didot", Georgia, serif;
-    font-size: 17px; font-style: italic; margin-bottom: 4px;
-  }
-  .confirm .num {
-    font-family: "Courier New", monospace;
-    color: var(--tomato);
-  }
-
-  .lagoom-note {
-    margin-top: 28px;
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    padding: 14px 0;
-    font-size: 13px; line-height: 1.55;
-    color: var(--ink-soft);
-    position: relative;
-  }
-  .lagoom-note .footnote-mark {
-    position: absolute; top: -10px; left: 0;
-    background: var(--paper);
-    padding-right: 8px;
-    font-family: "Courier New", monospace;
-    font-size: 10px; letter-spacing: .25em;
-    color: var(--tomato); text-transform: uppercase;
-  }
-  .lagoom-note strong { color: var(--ink); font-style: italic; }
+  .confirm { margin-top: 16px; background: var(--paper-deep); border: 2px solid var(--ink); border-left: 6px solid var(--moss); padding: 14px; font-size: 13.5px; line-height: 1.5; box-shadow: var(--shadow); position: relative; }
+  .confirm::before { content: "✓"; position: absolute; top: -12px; right: 12px; background: var(--mustard); border: 2px solid var(--ink); width: 24px; height: 24px; display: grid; place-items: center; font-weight: 700; }
+  .confirm strong { display: block; font-family: "Didot",Georgia,serif; font-size: 17px; font-style: italic; margin-bottom: 4px; }
+  .confirm .num { font-family: "Courier New",monospace; color: var(--tomato); }
+  .confirm .mods { margin-top: 6px; font-size: 12px; font-style: italic; color: var(--ink-soft); }
 
   .hidden { display: none !important; }
 
-  .foot {
-    margin-top: 30px; padding: 16px 0 max(env(safe-area-inset-bottom), 8px);
-    text-align: center;
-    font-family: "Courier New", monospace;
-    font-size: 9px; letter-spacing: .3em;
-    text-transform: uppercase; color: var(--ink-soft);
-  }
+  .foot { margin-top: 30px; padding: 16px 0 max(env(safe-area-inset-bottom),8px); text-align: center; font-family: "Courier New",monospace; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-soft); }
+  .vendor-link { display: inline-block; margin-top: 6px; color: var(--tomato); text-decoration: underline; cursor: pointer; }
 
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   section > * { animation: rise .35s ease both; }
   section > *:nth-child(2) { animation-delay: .04s; }
   section > *:nth-child(3) { animation-delay: .08s; }
@@ -298,10 +161,70 @@
   section > *:nth-child(5) { animation-delay: .16s; }
   section > *:nth-child(6) { animation-delay: .20s; }
   section > *:nth-child(7) { animation-delay: .24s; }
+
+  /* ── VENDOR VIEW ── */
+  .vendor-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--vendor-bg);
+    color: #e2fae9;
+    font-family: "Courier New", monospace;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .vendor-bar {
+    background: var(--vendor-card);
+    border-bottom: 1px solid var(--vendor-border);
+    padding: 16px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .vendor-bar h3 { margin: 0; font-size: 13px; letter-spacing: .25em; text-transform: uppercase; color: var(--vendor-green); }
+  .vendor-bar .exit-btn {
+    background: transparent; border: 1px solid var(--vendor-border);
+    color: #aaa; padding: 7px 14px; cursor: pointer;
+    font-family: "Courier New",monospace; font-size: 11px; letter-spacing: .15em;
+  }
+  .vendor-bar .exit-btn:hover { border-color: var(--vendor-green); color: var(--vendor-green); }
+  .vendor-content { padding: 16px 18px 80px; max-width: 600px; margin: 0 auto; width: 100%; }
+  .vendor-station-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .vtab { background: var(--vendor-card); border: 1px solid var(--vendor-border); color: #aaa; padding: 8px 16px; cursor: pointer; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+  .vtab.active { border-color: var(--vendor-green); color: var(--vendor-green); }
+  .vendor-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+  .stat-box { background: var(--vendor-card); border: 1px solid var(--vendor-border); padding: 12px; text-align: center; }
+  .stat-box .sv { font-size: 26px; font-weight: 700; color: var(--vendor-green); }
+  .stat-box .sk { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: #666; margin-top: 2px; }
+  .stat-box.warn .sv { color: var(--vendor-yellow); }
+  .vendor-now { background: var(--vendor-card); border: 1px solid var(--vendor-green); padding: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .vendor-now .now-label { font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: var(--vendor-green); }
+  .vendor-now .now-num { font-size: 36px; font-family: Georgia,serif; font-weight: 700; color: var(--vendor-green); }
+  .vendor-now .next-btn { background: var(--vendor-green); color: #000; border: 0; padding: 10px 18px; cursor: pointer; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-family: "Courier New",monospace; font-weight: 700; }
+  .vendor-now .next-btn:active { opacity: .85; }
+  .vendor-section-label { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: #555; margin-bottom: 10px; border-bottom: 1px solid var(--vendor-border); padding-bottom: 6px; }
+  .vendor-orders { display: flex; flex-direction: column; gap: 10px; }
+  .order-card { background: var(--vendor-card); border: 1px solid var(--vendor-border); padding: 14px; }
+  .order-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .order-num { font-size: 22px; font-family: Georgia,serif; color: var(--vendor-yellow); }
+  .order-time { font-size: 10px; color: #666; letter-spacing: .1em; }
+  .order-meal-name { font-size: 14px; color: #ddd; margin-bottom: 4px; letter-spacing: .05em; }
+  .order-mods { font-size: 12px; color: var(--vendor-yellow); margin-bottom: 4px; }
+  .order-mods.empty { color: #444; font-style: italic; }
+  .order-notes { font-size: 11px; color: #777; font-style: italic; margin-bottom: 8px; }
+  .order-card-foot { display: flex; gap: 8px; align-items: center; margin-top: 10px; border-top: 1px solid var(--vendor-border); padding-top: 10px; }
+  .status-badge { font-size: 9px; letter-spacing: .25em; text-transform: uppercase; padding: 4px 8px; border: 1px solid; }
+  .status-badge.new { border-color: var(--vendor-yellow); color: var(--vendor-yellow); }
+  .status-badge.preparing { border-color: #60a5fa; color: #60a5fa; }
+  .status-badge.ready { border-color: var(--vendor-green); color: var(--vendor-green); }
+  .status-btn { margin-left: auto; padding: 7px 14px; border: 0; cursor: pointer; font-family: "Courier New",monospace; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
+  .status-btn.to-prep { background: #1d4ed8; color: white; }
+  .status-btn.to-ready { background: var(--vendor-green); color: #000; font-weight: 700; }
+  .no-orders { text-align: center; padding: 40px 0; color: #444; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+  .queue-updated { background: var(--vendor-green); color: #000; font-weight: 700; padding: 3px 8px; font-size: 9px; margin-left: 4px; animation: flash .6s ease; }
+  @keyframes flash { 0%,100%{opacity:0} 30%,70%{opacity:1} }
 </style>
 </head>
 <body>
-<div class="app">
+<!-- ── STUDENT VIEW ── -->
+<div class="app" id="studentApp">
   <header class="topbar">
     <div class="brand">FDR Lunch<em>Flow</em></div>
     <div class="vol">FDR · MMXXVI</div>
@@ -312,10 +235,10 @@
     <button class="tab" data-mode="queue" type="button">II · Queue</button>
   </nav>
 
-  <!-- ORDER -->
+  <!-- ORDER SCREEN -->
   <section id="orderScreen">
     <h2>Order <em>before</em> the bell.</h2>
-    <p class="desc">Pick a station, choose a meal, set a pickup. Skip the line.</p>
+    <p class="desc">Pick a station, choose a meal, customize, set a pickup. Skip the line.</p>
 
     <div class="label">Food Station</div>
     <div class="stations">
@@ -325,6 +248,18 @@
 
     <div class="label">Menu <span class="hint" id="orderMenuHint">Saki Poke</span></div>
     <div class="menu" id="orderMenu"></div>
+
+    <!-- Customization panel (hidden until meal selected) -->
+    <div class="custom-panel hidden" id="customPanel">
+      <div class="custom-panel-head">
+        <span>Customize</span><span id="customPanelTitle">your meal</span>
+      </div>
+      <div class="custom-body">
+        <div class="toggle-grid" id="toggleGrid"></div>
+        <div class="label" style="margin-top:4px">Notes</div>
+        <textarea class="notes-field" id="notesField" rows="2" placeholder="Any other requests... (e.g. extra spicy, no sauce)"></textarea>
+      </div>
+    </div>
 
     <div class="label">Pickup time</div>
     <div class="pickup" id="pickupRow">
@@ -339,11 +274,12 @@
 
     <div class="confirm hidden" id="orderConfirm">
       <strong>Order confirmed.</strong>
-      Pickup № <span class="num" id="orderNum">14</span>. Pick up <span id="orderMealOut">your meal</span> at <span id="orderStationOut">Saki Poke</span>, <span id="orderTimeOut">12:30 PM</span>.
+      Pickup № <span class="num" id="orderNum">14</span>. <span id="orderMealOut">your meal</span> at <span id="orderStationOut">Saki Poke</span>, <span id="orderTimeOut">12:30 PM</span>.
+      <div class="mods" id="orderModsOut"></div>
     </div>
   </section>
 
-  <!-- QUEUE -->
+  <!-- QUEUE SCREEN -->
   <section id="queueScreen" class="hidden">
     <h2>A <em>quieter</em> queue.</h2>
     <p class="desc">Take a number. Wait nearby. Come back when you're up.</p>
@@ -360,10 +296,10 @@
         <span class="stub">№ TICKET</span>
       </div>
       <div class="queue-body">
-        <div class="queue-row"><span class="k">Now attending</span><span class="v">#18</span></div>
-        <div class="queue-row you"><span class="k">Your number</span><span class="v">#27</span></div>
-        <div class="queue-row"><span class="k">People before you</span><span class="v">8</span></div>
-        <div class="queue-row wait"><span class="k">Estimated wait</span><span class="v">7′</span></div>
+        <div class="queue-row"><span class="k">Now attending</span><span class="v" id="qNowAttending">#18</span></div>
+        <div class="queue-row you"><span class="k">Your number</span><span class="v" id="qYourNum">#27</span></div>
+        <div class="queue-row"><span class="k">People before you</span><span class="v" id="qBefore">8</span></div>
+        <div class="queue-row wait"><span class="k">Estimated wait</span><span class="v" id="qWait">7′</span></div>
       </div>
     </div>
 
@@ -375,25 +311,72 @@
     </div>
   </section>
 
-  <div class="foot">— end of dispatch —</div>
+  <div class="foot">
+    — end of dispatch —<br>
+    <span class="vendor-link" id="openVendor">VENDOR VIEW →</span>
+  </div>
+</div>
+
+<!-- ── VENDOR VIEW ── -->
+<div class="vendor-overlay hidden" id="vendorOverlay">
+  <div class="vendor-bar">
+    <h3>⬡ Vendor Dashboard</h3>
+    <button class="exit-btn" id="closeVendor" type="button">← Student View</button>
+  </div>
+  <div class="vendor-content">
+    <div class="vendor-station-tabs">
+      <button class="vtab active" data-vstation="Saki Poke" type="button">Saki Poke</button>
+      <button class="vtab" data-vstation="BioKitchen" type="button">BioKitchen</button>
+    </div>
+
+    <div class="vendor-stats">
+      <div class="stat-box"><div class="sv" id="vStatPending">0</div><div class="sk">Pending</div></div>
+      <div class="stat-box warn"><div class="sv" id="vStatPreparing">0</div><div class="sk">Preparing</div></div>
+      <div class="stat-box"><div class="sv" id="vStatReady">0</div><div class="sk">Ready</div></div>
+    </div>
+
+    <div class="vendor-now">
+      <div>
+        <div class="now-label">Now Attending</div>
+        <div class="now-num" id="vNowAttending">#18</div>
+      </div>
+      <button class="next-btn" id="callNext" type="button">Call Next ▶</button>
+    </div>
+
+    <div class="vendor-section-label">Incoming Orders</div>
+    <div class="vendor-orders" id="vendorOrders">
+      <div class="no-orders">No orders yet.<br>Student orders will appear here.</div>
+    </div>
+  </div>
 </div>
 
 <script>
 (function () {
+  /* ── DATA ── */
   var menus = {
     "Saki Poke": [
-      { name: "Salmon Poke Bowl",    tag: "rice, edamame, mango",   price: "$8" },
-      { name: "Tuna Spicy Bowl",     tag: "sriracha mayo, scallion", price: "$8" },
-      { name: "Veggie Tofu Bowl",    tag: "tofu, avocado, seaweed",  price: "$7" },
-      { name: "Salmon Wrap",         tag: "nori, cucumber, rice",    price: "$7" },
-      { name: "Chicken Teriyaki Wrap", tag: "lettuce, sesame",       price: "$7" }
+      { name: "Salmon Poke Bowl",      tag: "rice, edamame, mango",    price: "$8",
+        mods: ["No edamame","No mango","Extra avocado","No sesame","Extra rice"] },
+      { name: "Tuna Spicy Bowl",       tag: "sriracha mayo, scallion",  price: "$8",
+        mods: ["No sriracha","Less spicy","Extra spicy","No scallion","Extra mayo"] },
+      { name: "Veggie Tofu Bowl",      tag: "tofu, avocado, seaweed",   price: "$7",
+        mods: ["No seaweed","Extra avocado","No tofu","Extra sesame","Light sauce"] },
+      { name: "Salmon Wrap",           tag: "nori, cucumber, rice",     price: "$7",
+        mods: ["No nori","Extra cucumber","No rice","Add avocado","Light sauce"] },
+      { name: "Chicken Teriyaki Wrap", tag: "lettuce, sesame",          price: "$7",
+        mods: ["No sesame","Extra lettuce","No sauce","Extra chicken","Add avocado"] }
     ],
     "BioKitchen": [
-      { name: "Quinoa Power Bowl",   tag: "kale, chickpea, tahini",  price: "$8" },
-      { name: "Mediterranean Bowl",  tag: "hummus, olives, feta",    price: "$8" },
-      { name: "Chicken Caesar Wrap", tag: "romaine, parmesan",       price: "$7" },
-      { name: "Falafel Wrap",        tag: "tzatziki, tomato",        price: "$7" },
-      { name: "Garden Veggie Wrap",  tag: "avocado, sprouts, hummus", price: "$6" }
+      { name: "Quinoa Power Bowl",     tag: "kale, chickpea, tahini",   price: "$8",
+        mods: ["No kale","Extra chickpea","Light tahini","No tahini","Extra quinoa"] },
+      { name: "Mediterranean Bowl",    tag: "hummus, olives, feta",     price: "$8",
+        mods: ["No feta","No olives","Extra hummus","Light salt","Add tomato"] },
+      { name: "Chicken Caesar Wrap",   tag: "romaine, parmesan",        price: "$7",
+        mods: ["No parmesan","Light dressing","No croutons","Extra chicken","Add avocado"] },
+      { name: "Falafel Wrap",          tag: "tzatziki, tomato",         price: "$7",
+        mods: ["No tomato","Extra tzatziki","No onion","Extra falafel","Light sauce"] },
+      { name: "Garden Veggie Wrap",    tag: "avocado, sprouts, hummus", price: "$6",
+        mods: ["No sprouts","Extra avocado","No hummus","Add tomato","Light salt"] }
     ]
   };
 
@@ -401,122 +384,315 @@
     mode: "order",
     station: "Saki Poke",
     meal: null,
-    pickup: "12:30 PM"
+    mealMods: [],
+    pickup: "12:30 PM",
+    vStation: "Saki Poke"
   };
 
-  var $ = function (id) { return document.getElementById(id); };
-  var orderScreen = $("orderScreen");
-  var queueScreen = $("queueScreen");
-  var orderMenu = $("orderMenu");
-  var orderConfirm = $("orderConfirm");
-  var queueConfirm = $("queueConfirm");
+  /* Shared queue counters per station */
+  var queues = {
+    "Saki Poke":   { now: 18, next: 27 },
+    "BioKitchen":  { now: 12, next: 21 }
+  };
+
+  /* Orders list (shared between views) */
+  var orders = [];
+  var orderCounter = 10;
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ── STUDENT: render menu ── */
+  function getMealData(name) {
+    var items = menus[state.station];
+    for (var i=0; i<items.length; i++) if (items[i].name===name) return items[i];
+    return null;
+  }
 
   function renderMenu() {
+    var orderMenu = $("orderMenu");
     orderMenu.replaceChildren();
     var items = menus[state.station];
-    items.forEach(function (m) {
+    items.forEach(function(m) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "meal" + (state.meal === m.name ? " active" : "");
-
+      b.className = "meal" + (state.meal===m.name ? " active" : "");
       var info = document.createElement("div");
-      var nm = document.createElement("div");
-      nm.className = "meal-name"; nm.textContent = m.name;
-      var tg = document.createElement("div");
-      tg.className = "meal-tag"; tg.textContent = m.tag;
+      var nm = document.createElement("div"); nm.className="meal-name"; nm.textContent=m.name;
+      var tg = document.createElement("div"); tg.className="meal-tag"; tg.textContent=m.tag;
       info.appendChild(nm); info.appendChild(tg);
-
-      var price = document.createElement("div");
-      price.className = "meal-price"; price.textContent = m.price;
-
-      b.appendChild(info); b.appendChild(price);
-      b.addEventListener("click", function () {
+      var pr = document.createElement("div"); pr.className="meal-price"; pr.textContent=m.price;
+      b.appendChild(info); b.appendChild(pr);
+      b.addEventListener("click", function(){
         state.meal = m.name;
-        renderMenu(); updateSummary();
-        orderConfirm.classList.add("hidden");
+        state.mealMods = [];
+        renderMenu(); renderCustom(); updateSummary();
+        $("orderConfirm").classList.add("hidden");
       });
       orderMenu.appendChild(b);
     });
     $("orderMenuHint").textContent = state.station;
   }
 
+  function renderCustom() {
+    var panel = $("customPanel");
+    if (!state.meal) { panel.classList.add("hidden"); return; }
+    panel.classList.remove("hidden");
+    $("customPanelTitle").textContent = state.meal;
+    var grid = $("toggleGrid");
+    grid.replaceChildren();
+    var data = getMealData(state.meal);
+    if (!data) return;
+    data.mods.forEach(function(mod) {
+      var label = document.createElement("label");
+      label.className = "toggle" + (state.mealMods.indexOf(mod)>=0 ? " checked" : "");
+      var box = document.createElement("div"); box.className = "toggle-box";
+      var txt = document.createTextNode(mod);
+      label.appendChild(box); label.appendChild(txt);
+      label.addEventListener("click", function(){
+        var idx = state.mealMods.indexOf(mod);
+        if (idx>=0) state.mealMods.splice(idx,1); else state.mealMods.push(mod);
+        label.classList.toggle("checked", state.mealMods.indexOf(mod)>=0);
+        var b = label.querySelector(".toggle-box");
+        if (state.mealMods.indexOf(mod)>=0) {
+          if (!b.querySelector("span")) { var s=document.createElement("span"); s.style.cssText="color:var(--paper);font-size:11px"; s.textContent="✓"; b.appendChild(s); }
+        } else { while(b.firstChild) b.removeChild(b.firstChild); }
+      });
+      grid.appendChild(label);
+    });
+  }
+
   function updateSummary() {
-    var s = $("orderSummary");
-    s.textContent = state.station + " · " + (state.meal || "—");
+    $("orderSummary").textContent = state.station + " · " + (state.meal || "—");
     $("placeOrder").disabled = !state.meal;
   }
 
   function setActiveChips(scope) {
-    scope.querySelectorAll(".chip").forEach(function (chip) {
-      chip.classList.toggle("active", chip.dataset.station === state.station);
-    });
+    scope.querySelectorAll(".chip").forEach(function(c){ c.classList.toggle("active", c.dataset.station===state.station); });
   }
 
   function showMode() {
-    orderScreen.classList.toggle("hidden", state.mode !== "order");
-    queueScreen.classList.toggle("hidden", state.mode !== "queue");
-    orderConfirm.classList.add("hidden");
-    queueConfirm.classList.add("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("orderScreen").classList.toggle("hidden", state.mode!=="order");
+    $("queueScreen").classList.toggle("hidden", state.mode!=="queue");
+    $("orderConfirm").classList.add("hidden");
+    $("queueConfirm").classList.add("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
   }
 
-  document.querySelectorAll(".tab").forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
-      tab.classList.add("active");
-      state.mode = tab.dataset.mode;
-      showMode();
+  /* tabs */
+  document.querySelectorAll(".tab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+      tab.classList.add("active"); state.mode=tab.dataset.mode; showMode();
     });
   });
 
-  // Order station chips
-  orderScreen.querySelectorAll(".chip").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      state.station = chip.dataset.station;
-      state.meal = null;
-      setActiveChips(orderScreen);
-      renderMenu(); updateSummary();
-      orderConfirm.classList.add("hidden");
+  /* order station chips */
+  $("orderScreen").querySelectorAll(".chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      state.station=chip.dataset.station; state.meal=null; state.mealMods=[];
+      setActiveChips($("orderScreen")); renderMenu(); renderCustom(); updateSummary();
+      $("orderConfirm").classList.add("hidden");
     });
   });
 
-  // Queue station chips
-  queueScreen.querySelectorAll(".chip").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      state.station = chip.dataset.station;
-      setActiveChips(queueScreen);
-      $("queueStationName").textContent = state.station;
-      queueConfirm.classList.add("hidden");
+  /* queue station chips */
+  $("queueScreen").querySelectorAll(".chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      state.station=chip.dataset.station;
+      setActiveChips($("queueScreen"));
+      $("queueStationName").textContent=state.station;
+      updateQueueDisplay();
+      $("queueConfirm").classList.add("hidden");
     });
   });
 
-  // Pickup
-  $("pickupRow").querySelectorAll("button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      $("pickupRow").querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
-      state.pickup = b.dataset.time;
-      orderConfirm.classList.add("hidden");
+  /* pickup */
+  $("pickupRow").querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("pickupRow").querySelectorAll("button").forEach(function(x){x.classList.remove("active");});
+      b.classList.add("active"); state.pickup=b.dataset.time;
+      $("orderConfirm").classList.add("hidden");
     });
   });
 
-  $("placeOrder").addEventListener("click", function () {
+  /* place order */
+  $("placeOrder").addEventListener("click", function(){
     if (!state.meal) return;
-    $("orderNum").textContent = String(10 + Math.floor(Math.random() * 30));
+    orderCounter++;
+    var mods = state.mealMods.slice();
+    var notes = $("notesField").value.trim();
+    var order = {
+      id: orderCounter,
+      station: state.station,
+      meal: state.meal,
+      mods: mods,
+      notes: notes,
+      pickup: state.pickup,
+      status: "new"
+    };
+    orders.push(order);
+
+    /* update queue next counter for this station */
+    queues[state.station].next++;
+
+    $("orderNum").textContent = "#" + orderCounter;
     $("orderMealOut").textContent = state.meal;
     $("orderStationOut").textContent = state.station;
     $("orderTimeOut").textContent = state.pickup;
-    orderConfirm.classList.remove("hidden");
-    orderConfirm.scrollIntoView({ behavior: "smooth", block: "center" });
+    var modsOut = $("orderModsOut");
+    if (mods.length || notes) {
+      var txt = "";
+      if (mods.length) txt += "Mods: " + mods.join(", ");
+      if (notes) txt += (txt ? " · " : "") + "Note: "" + notes + """;
+      modsOut.textContent = txt;
+    } else {
+      modsOut.textContent = "No modifications.";
+    }
+    $("orderConfirm").classList.remove("hidden");
+    $("orderConfirm").scrollIntoView({behavior:"smooth",block:"center"});
   });
 
-  $("joinQueue").addEventListener("click", function () {
-    queueConfirm.classList.remove("hidden");
-    queueConfirm.scrollIntoView({ behavior: "smooth", block: "center" });
+  /* queue display */
+  function updateQueueDisplay() {
+    var q = queues[state.station];
+    var before = Math.max(0, q.next - q.now - 1);
+    $("qNowAttending").textContent = "#" + q.now;
+    $("qYourNum").textContent = "#" + q.next;
+    $("qBefore").textContent = before;
+    $("qWait").textContent = (before * 1) + "′";
+  }
+
+  /* join queue */
+  $("joinQueue").addEventListener("click", function(){
+    queues[state.station].next++;
+    updateQueueDisplay();
+    $("queueConfirm").classList.remove("hidden");
+    $("queueConfirm").scrollIntoView({behavior:"smooth",block:"center"});
   });
 
-  renderMenu();
-  updateSummary();
+  updateQueueDisplay();
+
+  /* ── VENDOR VIEW ── */
+  $("openVendor").addEventListener("click", function(){
+    $("vendorOverlay").classList.remove("hidden");
+    renderVendor();
+    document.body.style.overflow="hidden";
+  });
+  $("closeVendor").addEventListener("click", function(){
+    $("vendorOverlay").classList.add("hidden");
+    document.body.style.overflow="";
+  });
+
+  document.querySelectorAll(".vtab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll(".vtab").forEach(function(t){t.classList.remove("active");});
+      tab.classList.add("active");
+      state.vStation=tab.dataset.vstation;
+      renderVendor();
+    });
+  });
+
+  $("callNext").addEventListener("click", function(){
+    queues[state.vStation].now++;
+    /* mark next pending/preparing order as ready automatically */
+    for (var i=0; i<orders.length; i++) {
+      if (orders[i].station===state.vStation && orders[i].status!=="ready") {
+        orders[i].status="ready"; break;
+      }
+    }
+    renderVendor();
+    updateQueueDisplay();
+  });
+
+  function renderVendor() {
+    var q = queues[state.vStation];
+    $("vNowAttending").textContent = "#" + q.now;
+
+    var stOrders = orders.filter(function(o){ return o.station===state.vStation; });
+    var pending   = stOrders.filter(function(o){ return o.status==="new"; }).length;
+    var preparing = stOrders.filter(function(o){ return o.status==="preparing"; }).length;
+    var ready     = stOrders.filter(function(o){ return o.status==="ready"; }).length;
+    $("vStatPending").textContent   = pending;
+    $("vStatPreparing").textContent = preparing;
+    $("vStatReady").textContent     = ready;
+
+    var container = $("vendorOrders");
+    container.replaceChildren();
+
+    if (stOrders.length===0) {
+      var empty = document.createElement("div"); empty.className="no-orders";
+      empty.textContent = "No orders yet. Student orders appear here.";
+      container.appendChild(empty); return;
+    }
+
+    /* Sort: new first, then preparing, then ready */
+    var sorted = stOrders.slice().sort(function(a,b){
+      var rank = {new:0,preparing:1,ready:2};
+      return rank[a.status]-rank[b.status];
+    });
+
+    sorted.forEach(function(order) {
+      var card = document.createElement("div"); card.className="order-card";
+
+      /* head */
+      var head = document.createElement("div"); head.className="order-card-head";
+      var num = document.createElement("div"); num.className="order-num"; num.textContent="#"+order.id;
+      var time = document.createElement("div"); time.className="order-time"; time.textContent="Pickup: "+order.pickup;
+      head.appendChild(num); head.appendChild(time);
+
+      /* meal */
+      var mealDiv = document.createElement("div"); mealDiv.className="order-meal-name"; mealDiv.textContent=order.meal;
+
+      /* mods */
+      var modsDiv = document.createElement("div");
+      if (order.mods.length) {
+        modsDiv.className="order-mods";
+        modsDiv.textContent="⚑ "+order.mods.join(" · ");
+      } else {
+        modsDiv.className="order-mods empty";
+        modsDiv.textContent="No modifications";
+      }
+
+      /* notes */
+      var notesDiv = document.createElement("div");
+      if (order.notes) {
+        notesDiv.className="order-notes";
+        notesDiv.textContent="Note: "" + order.notes + """;
+      }
+
+      /* footer */
+      var foot = document.createElement("div"); foot.className="order-card-foot";
+      var badge = document.createElement("span");
+      badge.className="status-badge "+order.status;
+      badge.textContent=order.status.toUpperCase();
+
+      var btn = document.createElement("button");
+      btn.type="button";
+      if (order.status==="new") {
+        btn.className="status-btn to-prep"; btn.textContent="Start Preparing";
+        btn.addEventListener("click", (function(o){ return function(){ o.status="preparing"; renderVendor(); }; })(order));
+      } else if (order.status==="preparing") {
+        btn.className="status-btn to-ready"; btn.textContent="Mark Ready ✓";
+        btn.addEventListener("click", (function(o){ return function(){
+          o.status="ready";
+          queues[state.vStation].now++;
+          updateQueueDisplay(); renderVendor();
+        }; })(order));
+      } else {
+        btn.style.display="none";
+      }
+
+      foot.appendChild(badge); foot.appendChild(btn);
+
+      card.appendChild(head); card.appendChild(mealDiv);
+      card.appendChild(modsDiv);
+      if (order.notes) card.appendChild(notesDiv);
+      card.appendChild(foot);
+      container.appendChild(card);
+    });
+  }
+
+  renderMenu(); updateSummary();
 })();
 </script>
 </body>
